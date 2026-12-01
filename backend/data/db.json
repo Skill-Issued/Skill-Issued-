@@ -10,16 +10,7 @@
       "verified": true,
       "createdAt": "2026-01-15T08:00:00.000Z"
     },
-    {
-      "id": "usr-1795249405425",
-      "role": "worker",
-      "fullName": "Aiden Umali",
-      "email": "maidenlou08@hotmail.com",
-      "password": "0be64ae89ddd24e225434de95d501711339baeee18f009ba9b4369af27d30d60",
-      "dob": "2009-09-08",
-      "age": 17,
-      "createdAt": "2026-11-21T08:23:25.425Z"
-    }
+
   ],
   "employerRequests": [],
   "workers": [
