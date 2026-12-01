@@ -32,6 +32,15 @@ const SAMPLE_WORKERS = [
   }
 ];
 
+const autoStatusText =
+     newStatus === 'Accepted'
+       ? 'I have accepted this job offer!'
+       : newStatus === 'Declined'
+       ? 'I have declined this job offer.'
+       : newStatus === 'Retracted'
+       ? 'This job offer has been retracted by the employer.'
+       : '';
+
 const SAMPLE_AIDEN_ACCOUNT = {
   user: {
     id: 'worker-aiden-001',
@@ -49,7 +58,7 @@ const SAMPLE_AIDEN_ACCOUNT = {
     mobile: '9171234567',
     dob: '2004-05-14',
     age: 22,
-    gender: 'Male',
+    gender: 'Female',
     education: 'High School Diploma',
     city: 'Quezon City, Metro Manila',
     targetPay: '₱610',
@@ -1063,15 +1072,19 @@ export default function App() {
     }
   };
 
-  const handleOfferReplyOrStatus = async (offerId, statusUpdate = null) => {
-    const replyText = offerReplyInputs[offerId] || '';
-    if (!statusUpdate && !replyText.trim()) return;
+const handleOfferReplyOrStatus = async (offerId, status = null) => {
+    const replyText = (offerReplyInputs[offerId] || '').trim();
+    const autoStatusText =
+      status === 'Accepted'
+        ? 'I have accepted this job offer!'
+        : status === 'Declined'
+        ? 'I have declined this job offer.'
+        : status === 'Retracted'
+        ? 'This job offer has been retracted by the employer.'
+        : '';
 
-    const senderRole = currentUser?.role === 'employer' ? 'employer' : 'worker';
-    const senderName =
-      currentUser?.role === 'employer'
-        ? currentUser.recruiterName || currentUser.companyName
-        : currentUser?.fullName || profile.fullName || 'Worker';
+    const finalMessage = replyText || autoStatusText;
+    if (!finalMessage && !status) return;
 
     try {
       const res = await fetch(`${API_BASE}/api/offers/${offerId}/reply`, {
@@ -2743,7 +2756,11 @@ export default function App() {
     );
   }
 
+<<<<<<< HEAD
 // =========================================================================
+=======
+  // =========================================================================
+>>>>>>> 597948f (fix)
   // PART 3: JOB OFFERS TAB (WITH SIDEBAR FOR BOTH EMPLOYERS & WORKERS)
   // =========================================================================
   if (view === 'offers') {
@@ -2762,27 +2779,27 @@ export default function App() {
                 VERIFIED EMPLOYER OFFER
               </span>
               <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  padding: '4px 10px',
-                  borderRadius: '6px',
-                  background:
-                    offer.status === 'Accepted'
-                      ? '#DCFCE7'
-                      : offer.status === 'Declined'
-                      ? '#FEE2E2'
-                      : '#FFF7CC',
-                  color:
-                    offer.status === 'Accepted'
-                      ? '#166534'
-                      : offer.status === 'Declined'
-                      ? '#991B1B'
-                      : '#78350F'
-                }}
-              >
-                {offer.status}
-              </span>
+             style={{
+               fontSize: '11px',
+               fontWeight: 700,
+               padding: '4px 10px',
+               borderRadius: '6px',
+               background:
+                 offer.status === 'Accepted'
+                   ? '#DCFCE7'
+                   : offer.status === 'Declined' || offer.status === 'Retracted'
+                   ? '#FEE2E2'
+                   : '#FFF7CC',
+               color:
+                 offer.status === 'Accepted'
+                   ? '#166534'
+                   : offer.status === 'Declined' || offer.status === 'Retracted'
+                   ? '#991B1B'
+                   : '#78350F'
+             }}
+           >
+             {offer.status}
+           </span>
             </div>
             <h2 style={{ fontSize: '22px', fontWeight: 700, color: '#29223B', marginTop: '10px' }}>
               {offer.jobTitle} — {offer.companyName}
@@ -2791,6 +2808,44 @@ export default function App() {
               Candidate: <strong>{offer.workerName}</strong> {offer.workerEmail ? `(${offer.workerEmail})` : ''}
             </p>
           </div>
+
+             {currentUser.role === 'worker' && offer.status === 'Pending Worker Response' && (
+         <div style={{ display: 'flex', gap: '10px' }}>
+           <button
+             type="button"
+             onClick={() => handleOfferReplyOrStatus(offer.id, 'Accepted')}
+             className="si-pink-cta-btn"
+             style={{ height: '40px', padding: '0 22px' }}
+           >
+             Accept Offer ✓
+           </button>
+           <button
+             type="button"
+             onClick={() => handleOfferReplyOrStatus(offer.id, 'Declined')}
+             className="si-outline-btn"
+             style={{ height: '40px', padding: '0 18px', borderColor: '#FCA5A5', color: '#991B1B' }}
+           >
+             Decline
+           </button>
+         </div>
+       )}
+
+       {currentUser.role === 'employer' && offer.status === 'Pending Worker Response' && (
+         <div style={{ display: 'flex', gap: '10px' }}>
+           <button
+             type="button"
+             onClick={() => {
+               if (window.confirm(`Retract this job offer for ${offer.workerName}? The candidate will no longer be able to accept it.`)) {
+                 handleOfferReplyOrStatus(offer.id, 'Retracted');
+               }
+             }}
+             className="si-outline-btn"
+             style={{ height: '40px', padding: '0 18px', borderColor: '#FCA5A5', color: '#991B1B' }}
+           >
+             Retract Offer
+           </button>
+         </div>
+       )}
 
           {currentUser.role === 'worker' && offer.status === 'Pending Worker Response' && (
             <div style={{ display: 'flex', gap: '10px' }}>
